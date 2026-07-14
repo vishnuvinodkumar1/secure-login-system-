@@ -1,0 +1,29 @@
+// db.js
+// Database layer. Uses better-sqlite3, which is synchronous and always
+// takes parameterized (?) placeholders — this is what protects every
+// query in this app from SQL injection. We never build SQL with string
+// concatenation or template literals containing user input.
+
+const path = require('path');
+const Database = require('better-sqlite3');
+
+const dbPath = path.join(__dirname, 'db', 'app.db');
+const db = new Database(dbPath);
+
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    totp_secret TEXT,
+    totp_enabled INTEGER NOT NULL DEFAULT 0,
+    failed_attempts INTEGER NOT NULL DEFAULT 0,
+    locked_until INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+`);
+
+module.exports = db;
